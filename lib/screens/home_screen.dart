@@ -2,35 +2,39 @@ import 'dart:developer';
 import '../index.dart';
 
 class HomeScreen extends StatefulWidget {
-  HomeScreen({Key key}) : super(key: key);
+  const HomeScreen({super.key});
 
   @override
-  _HomeScreenState createState() => _HomeScreenState();
+  State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  final _productoProvider = new ProductProvider();
+  final _productoProvider = ProductProvider();
 
   @override
-  initState() {
+  void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) => _loadItems());
   }
 
   @override
-  didChangeDependencies() {
+  void didChangeDependencies() {
     super.didChangeDependencies();
     WidgetsBinding.instance.addPostFrameCallback((_) => _loadItems());
   }
 
   void _loadItems() async {
-    List<Company> _itemsList = await companyProvider.getCompany();
-    log(_itemsList.toString());
-    if (_itemsList.isNotEmpty) {
-      company = _itemsList[0];
+    List<Company> itemsList = await companyProvider.getCompany();
+    log(itemsList.toString());
+    if (itemsList.isNotEmpty) {
+      company = itemsList[0];
     }
     prefs = await SharedPreferences.getInstance();
-    logoCompany = await companyProvider.getLogo(company.logoUrl);
+    final logoUrl = company.logoUrl;
+    if (logoUrl != null) {
+      logoCompany = await companyProvider.getLogo(logoUrl);
+    }
+    if (!mounted) return;
     setState(() {});
   }
 
@@ -46,12 +50,13 @@ class _HomeScreenState extends State<HomeScreen> {
           child: MediaQuery.of(context).size.width < 1000
               ? _productsBuilder(context)
               : Row(children: [
-                  Container(width: 300.0, child: MyDrawer()),
-                  Container(
+                  const SizedBox(width: 300.0, child: MyDrawer()),
+                  SizedBox(
                       width: MediaQuery.of(context).size.width - 300.0,
                       child: _productsBuilder(context))
                 ])),
-      drawer: MediaQuery.of(context).size.width < 1000 ? MyDrawer() : null,
+      drawer:
+          MediaQuery.of(context).size.width < 1000 ? const MyDrawer() : null,
       floatingActionButton: _addProduct(context),
     );
   }
@@ -83,14 +88,7 @@ class _HomeScreenState extends State<HomeScreen> {
       future: _productoProvider.getCategories(),
       builder: (BuildContext context, AsyncSnapshot<List<Product>> snapshot) {
         if (snapshot.hasData) {
-//          snapshot.data.forEach((element) {
-//            lista.add(element.category.toString());
-//          });
-//          lista.forEach((element) {
-//            print(element);
-//          });
-//          log(lista.length.toString());
-          return _productsGrid(snapshot.data);
+          return _productsGrid(snapshot.data!);
         } else {
           return _loadingIndicator(context);
         }
@@ -135,7 +133,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '${product.category}',
+                    product.category,
                     style: TextStyle(fontSize: 17.0),
                     maxLines: 4,
                   ),
@@ -151,7 +149,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _productImage(final Product product) {
     if (product.photoUrl == null) {
-      return Image(
+      return const Image(
         image: AssetImage('assets/img/image-placeholder.jpg'),
         height: 100.0,
         width: double.infinity,
@@ -159,8 +157,8 @@ class _HomeScreenState extends State<HomeScreen> {
       );
     } else {
       return FadeInImage(
-        image: NetworkImage(product.photoUrl),
-        placeholder: AssetImage(circularProgressIndicatorSmall),
+        image: NetworkImage(product.photoUrl!),
+        placeholder: const AssetImage('assets/img/image-placeholder.jpg'),
         height: 100.0,
         width: double.infinity,
         fit: BoxFit.cover,
@@ -174,10 +172,10 @@ class _HomeScreenState extends State<HomeScreen> {
 }
 
 class MyDrawer extends StatefulWidget {
-  MyDrawer({Key key}) : super(key: key);
+  const MyDrawer({super.key});
 
   @override
-  _MyDrawerState createState() => _MyDrawerState();
+  State<MyDrawer> createState() => _MyDrawerState();
 }
 
 class _MyDrawerState extends State<MyDrawer> {
@@ -187,8 +185,7 @@ class _MyDrawerState extends State<MyDrawer> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Container(
-              child: Column(
+          Column(
             children: [
               UserAccountsDrawerHeader(
                 accountName:
@@ -202,9 +199,9 @@ class _MyDrawerState extends State<MyDrawer> {
                           width: 300,
                           color: Colors.grey.shade200,
                           child: FadeInImage(
-                            image: NetworkImage(company.logoUrl),
-                            placeholder:
-                                AssetImage('assets/img/image-placeholder.jpg'),
+                            image: NetworkImage(company.logoUrl!),
+                            placeholder: const AssetImage(
+                                'assets/img/image-placeholder.jpg'),
                             width: 200.0,
                             height: 200.0,
                             fit: BoxFit.contain,
@@ -247,9 +244,8 @@ class _MyDrawerState extends State<MyDrawer> {
                 },
               ),
             ],
-          )),
-          Container(
-              child: Column(
+          ),
+          Column(
             children: [
               Divider(),
               ListTile(
@@ -258,37 +254,9 @@ class _MyDrawerState extends State<MyDrawer> {
                 textAlign: TextAlign.center,
               )),
             ],
-          ))
+          )
         ],
       ),
     );
   }
-}
-
-class Content extends StatelessWidget {
-  final List elements = [
-    "Zero",
-    "One",
-    "Two",
-    "Three",
-    "Four",
-    "Five",
-    "Six",
-    "Seven",
-    "Eight",
-    "A Million Billion Trillion",
-    "A much, much longer text that will still fit"
-  ];
-  @override
-  Widget build(context) => GridView.builder(
-      itemCount: elements.length,
-      gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-        maxCrossAxisExtent: 130.0,
-        crossAxisSpacing: 20.0,
-        mainAxisSpacing: 20.0,
-      ),
-      itemBuilder: (context, i) => Card(
-          child: Center(
-              child: Padding(
-                  padding: EdgeInsets.all(8.0), child: Text(elements[i])))));
 }

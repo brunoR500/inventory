@@ -1,9 +1,7 @@
 import 'dart:convert';
 import '../index.dart';
 
-String csv;
-
-Future createCSVFile(List<Product> data) async {
+Future<void> createCSVFile(List<Product> data) async {
   List<List<dynamic>> rows = [];
   rows.add([
     "id",
@@ -17,39 +15,38 @@ Future createCSVFile(List<Product> data) async {
     "notes"
   ]);
 
-  List<dynamic> row;
-
   for (int i = 0; i < data.length; i++) {
-    row = [];
-    row.add(data[i].id);
-    row.add(data[i].itemNr);
-    row.add(data[i].itemDescription);
-    row.add(data[i].quantity);
-    row.add(data[i].type);
-    row.add(data[i].category);
-    row.add(data[i].position);
-    row.add(data[i].date);
-    row.add(data[i].notes);
-    rows.add(row);
+    rows.add([
+      data[i].id,
+      data[i].itemNr,
+      data[i].itemDescription,
+      data[i].quantity,
+      data[i].type,
+      data[i].category,
+      data[i].position,
+      data[i].date,
+      data[i].notes,
+    ]);
   }
 
-  csv = const ListToCsvConverter().convert(rows);
+  final String csv = Csv().encode(rows);
 
   if (kIsWeb) {
-    downloadCSVWeb(csv);
+    await downloadCSVWeb(csv);
   } else {
-    downloadCSVMobile(csv);
+    await downloadCSVMobile(csv);
   }
 }
 
 Future<void> downloadCSVWeb(String csv) async {
-  final content = base64Encode(csv.codeUnits);
+  final content = base64Encode(utf8.encode(csv));
   final url = 'data:text/csv;base64,$content';
-  await launch(url);
+  await launchUrl(Uri.parse(url));
 }
 
 Future<void> downloadCSVMobile(String csv) async {
   final dir = await getExternalStorageDirectory();
+  if (dir == null) return;
   final file = File('${dir.path}/exported.csv');
 
   await file.writeAsString(csv);

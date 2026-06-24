@@ -2,22 +2,22 @@ import 'dart:developer';
 import '../index.dart';
 
 class ListScreen extends StatefulWidget {
-  ListScreen({Key key}) : super(key: key);
+  const ListScreen({super.key});
 
   @override
-  _ListScreenState createState() => _ListScreenState();
+  State<ListScreen> createState() => _ListScreenState();
 }
 
 class _ListScreenState extends State<ListScreen> {
-  final _productoProvider = new ProductProvider();
-  final _pdfApi = pdfApi();
+  final _productoProvider = ProductProvider();
+  final _pdfApi = PdfApi();
   Product product = Product();
 
   List<Product> _listProducts = [];
-  List<Product> selectedProducts;
+  final List<Product> selectedProducts = [];
 
   bool sort = true;
-  int _sortColumnIndex;
+  int? _sortColumnIndex;
   bool _sortItemNr = true;
   bool _sortItemDescription = true;
   bool _sortQuantity = true;
@@ -25,29 +25,29 @@ class _ListScreenState extends State<ListScreen> {
   bool _sortDate = true;
   bool _sortPosition = true;
 
-  int _value;
+  int? _value;
 
   @override
-  initState() {
-    selectedProducts = [];
+  void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) => _loadItems());
   }
 
   void _loadItems() async {
     _listProducts = (await _productoProvider.getProduct(product.category));
-    //log("loadItems " + _listProducts.length.toString());
+    if (!mounted) return;
     setState(() {});
   }
 
   @override
   Widget build(BuildContext context) {
-    product = ModalRoute.of(context).settings.arguments;
+    product =
+        (ModalRoute.of(context)?.settings.arguments as Product?) ?? product;
     return DefaultTabController(
         length: 2,
         child: Scaffold(
           appBar: AppBar(
-            title: Text('${product.category}'),
+            title: Text(product.category),
             actions: _actions(),
             //backgroundColor: Colors.green,
             bottom: const TabBar(tabs: [
@@ -73,10 +73,10 @@ class _ListScreenState extends State<ListScreen> {
           onPressed: () {
             setState(() {
               log("delete");
-              selectedProducts.forEach((element) {
+              for (var element in selectedProducts) {
                 _productoProvider.deleteProduct(product: element);
                 _listProducts.remove(element);
-              });
+              }
             });
           },
         ),
@@ -105,9 +105,9 @@ class _ListScreenState extends State<ListScreen> {
                 final bytes =
                     await generatePdfInventory(PdfPageFormat.a4, _listProducts);
                 if (kIsWeb) {
-                  _pdfApi.open_FilePdf(bytes);
+                  _pdfApi.openFilePdf(bytes);
                 } else {
-                  _pdfApi.open_File("myDocument.pdf", bytes);
+                  _pdfApi.openFile("myDocument.pdf", bytes);
                 }
               },
               child: Row(
@@ -150,16 +150,16 @@ class _ListScreenState extends State<ListScreen> {
       value: _value,
       items: [
         DropdownMenuItem(
-          child: Text("Sort by Item Number"),
           value: 1,
           onTap: () {},
+          child: Text("Sort by Item Number"),
         ),
         DropdownMenuItem(
-          child: Text("Sort by Quantity"),
           value: 2,
+          child: Text("Sort by Quantity"),
         ),
-        DropdownMenuItem(child: Text("Sort by Date"), value: 3),
-        DropdownMenuItem(child: Text("Sort by Position"), value: 4)
+        DropdownMenuItem(value: 3, child: Text("Sort by Date")),
+        DropdownMenuItem(value: 4, child: Text("Sort by Position"))
       ],
       onChanged: (value) {
         setState(() {
@@ -186,24 +186,12 @@ class _ListScreenState extends State<ListScreen> {
       future: _productoProvider.getProduct(product.category),
       builder: (BuildContext context, AsyncSnapshot<List<Product>> snapshot) {
         if (snapshot.hasData) {
-          return _products(snapshot.data);
+          return _products(snapshot.data!);
         } else {
           return _loadingIndicator(context);
         }
       },
     );
-  }
-
-  onSortColum(int columnIndex, bool ascending) {
-    if (columnIndex == _sortColumnIndex) {
-      if (ascending) {
-        _listProducts.sort((a, b) => a.itemNr.compareTo(b.itemNr));
-        log(_listProducts.toString());
-      } else {
-        _listProducts.sort((a, b) => b.itemNr.compareTo(a.itemNr));
-        log(_listProducts.toString());
-      }
-    }
   }
 
   Widget _buildTable(final List<Product> products) {
@@ -319,7 +307,6 @@ class _ListScreenState extends State<ListScreen> {
           (product) => DataRow(
               selected: selectedProducts.contains(product),
               onSelectChanged: (value) {
-                print("SELECT");
                 onSelectedRow(value, product);
               },
               cells: [
@@ -371,15 +358,14 @@ class _ListScreenState extends State<ListScreen> {
               ));
   }
 
-  onSelectedRow(bool selected, Product emp) async {
+  void onSelectedRow(bool? selected, Product emp) {
     setState(() {
-      if (selected) {
+      if (selected ?? false) {
         selectedProducts.add(emp);
       } else {
         selectedProducts.remove(emp);
       }
     });
-    print(selectedProducts.length.toString());
   }
 
   Widget _loadingIndicator(BuildContext context) {
@@ -388,7 +374,7 @@ class _ListScreenState extends State<ListScreen> {
     );
   }
 
-  void _sortProducts(List<Product> products, int value) {
+  void _sortProducts(List<Product> products, int? value) {
     switch (value) {
       case 1:
         products.sort((a, b) => a.itemNr.compareTo(b.itemNr));
@@ -445,7 +431,7 @@ class _ListScreenState extends State<ListScreen> {
                       children: [
                         ListTile(
                           title: Text(
-                            '${product.itemNr}',
+                            product.itemNr,
                             style: TextStyle(fontSize: 20.0),
                           ),
                           subtitle: RichText(
@@ -460,7 +446,7 @@ class _ListScreenState extends State<ListScreen> {
                                 //    style: const TextStyle(
                                 //        fontWeight: FontWeight.bold)),
                                 TextSpan(
-                                  text: '${product.itemDescription}',
+                                  text: product.itemDescription,
                                 ),
                                 TextSpan(
                                     text: '\nQuantity: ',
@@ -474,14 +460,14 @@ class _ListScreenState extends State<ListScreen> {
                                     style: const TextStyle(
                                         fontWeight: FontWeight.bold)),
                                 TextSpan(
-                                  text: '${product.date}',
+                                  text: product.date,
                                 ),
                                 TextSpan(
                                     text: '\nPosition',
                                     style: const TextStyle(
                                         fontWeight: FontWeight.bold)),
                                 TextSpan(
-                                  text: '${product.position}',
+                                  text: product.position,
                                 ),
                               ],
                             ),
@@ -498,11 +484,11 @@ class _ListScreenState extends State<ListScreen> {
 
   Widget _productImage(final Product product) {
     if (product.photoUrl == null) {
-      return Image(image: AssetImage('assets/img/image-placeholder.jpg'));
+      return const Image(image: AssetImage('assets/img/image-placeholder.jpg'));
     } else {
       return FadeInImage(
-        image: NetworkImage(product.photoUrl),
-        placeholder: AssetImage(circularProgressIndicatorSmall),
+        image: NetworkImage(product.photoUrl!),
+        placeholder: const AssetImage('assets/img/image-placeholder.jpg'),
         height: 125.0,
         width: double.infinity,
         fit: BoxFit.cover,

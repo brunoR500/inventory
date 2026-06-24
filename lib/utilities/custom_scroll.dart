@@ -1,6 +1,6 @@
 import '../index.dart';
 
-class customScroll extends MaterialScrollBehavior {
+class CustomScroll extends MaterialScrollBehavior {
   // Override behavior methods and getters like dragDevices
   @override
   Set<PointerDeviceKind> get dragDevices => {

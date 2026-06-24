@@ -2,23 +2,22 @@ import 'dart:developer';
 import '../index.dart';
 
 class VerifyScreen extends StatefulWidget {
-  const VerifyScreen({Key key}) : super(key: key);
+  const VerifyScreen({super.key});
 
   @override
-  _VerifyScreenState createState() => _VerifyScreenState();
+  State<VerifyScreen> createState() => _VerifyScreenState();
 }
 
 class _VerifyScreenState extends State<VerifyScreen> {
   String scannedItem = "";
-  DocPDF resultSearch = null;
+  DocPDF? resultSearch;
   final myController = TextEditingController();
   String status = "";
-  Color texts;
-  //Test
+  Color? texts;
   List<DocPDF> pdfs = [];
 
   @override
-  initState() {
+  void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) => _loadItems());
   }
@@ -26,24 +25,36 @@ class _VerifyScreenState extends State<VerifyScreen> {
   void _loadItems() async {
     pdfs = (await docPDFProvider.getPDFs());
     log(pdfs.length.toString());
-    log(pdfs[0].toString());
+    if (pdfs.isNotEmpty) {
+      log(pdfs[0].toString());
+    }
+  }
+
+  @override
+  void dispose() {
+    myController.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        leading: new IconButton(
-          icon: new Icon(Icons.arrow_back, color: Colors.white),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: Colors.white),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: const Text('Verify Document'),
       ),
       body: Container(
-        margin: EdgeInsets.all(16.0),
+        margin: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
-          children: [_searchField(), SizedBox(height: 10.0), _cardResult()],
+          children: [
+            _searchField(),
+            const SizedBox(height: 10.0),
+            _cardResult()
+          ],
         ),
       ),
       floatingActionButton: kIsWeb ? null : _addProduct(context),
@@ -52,43 +63,39 @@ class _VerifyScreenState extends State<VerifyScreen> {
 
   Widget _searchField() {
     return TextFormField(
-      cursorColor: Theme.of(context).backgroundColor,
+      cursorColor: Theme.of(context).colorScheme.primary,
       maxLength: 20,
       controller: myController,
       decoration: InputDecoration(
-        icon: Icon(Icons.qr_code),
+        icon: const Icon(Icons.qr_code),
         labelText: 'Label text',
-        labelStyle: TextStyle(
+        labelStyle: const TextStyle(
           color: Color(0xFF6200EE),
         ),
         helperText: 'Insert the content of the QR code',
         suffixIcon: IconButton(
-          onPressed: () async {
+          onPressed: () {
             _getBarcodeText(myController.text);
-            status = (resultSearch is DocPDF) ? "Ok" : "Not found";
           },
-          icon: Icon(Icons.search),
+          icon: const Icon(Icons.search),
         ),
-        enabledBorder: UnderlineInputBorder(
+        enabledBorder: const UnderlineInputBorder(
           borderSide: BorderSide(color: Color(0xFF6200EE)),
         ),
       ),
     );
   }
 
-  Color _getColor(String status) {
+  Color? _getColor(String status) {
     switch (status) {
       case "Ok":
-        log("green");
         texts = Colors.white;
         return Colors.green;
       case "Not found":
-        log("red");
         texts = Colors.white;
         return Colors.red;
       default:
         texts = Colors.black;
-        log("");
         return null;
     }
   }
@@ -97,11 +104,11 @@ class _VerifyScreenState extends State<VerifyScreen> {
     return Card(
       color: _getColor(status),
       child: Padding(
-        padding:
-            EdgeInsets.only(top: 10.0, left: 6.0, right: 6.0, bottom: 30.0),
+        padding: const EdgeInsets.only(
+            top: 10.0, left: 6.0, right: 6.0, bottom: 30.0),
         child: ExpansionTile(
           title: Text(
-            "Status : ${status}",
+            "Status : $status",
             style: TextStyle(color: texts),
           ),
           children: <Widget>[
@@ -112,46 +119,46 @@ class _VerifyScreenState extends State<VerifyScreen> {
                   color: texts,
                 ),
                 children: <TextSpan>[
-                  TextSpan(
+                  const TextSpan(
                       text: '\nScanned QrCode : ',
-                      style: const TextStyle(fontWeight: FontWeight.bold)),
+                      style: TextStyle(fontWeight: FontWeight.bold)),
                   TextSpan(
-                    text: '${scannedItem}',
+                    text: scannedItem,
                   ),
-                  TextSpan(
+                  const TextSpan(
                       text: '\nName : ',
-                      style: const TextStyle(fontWeight: FontWeight.bold)),
+                      style: TextStyle(fontWeight: FontWeight.bold)),
                   TextSpan(
-                    text: '${resultSearch?.name ?? ''}',
+                    text: resultSearch?.name ?? '',
                   ),
-                  TextSpan(
+                  const TextSpan(
                       text: '\nInventory name : ',
-                      style: const TextStyle(fontWeight: FontWeight.bold)),
+                      style: TextStyle(fontWeight: FontWeight.bold)),
                   TextSpan(
-                    text: '${resultSearch?.category ?? ''}',
+                    text: resultSearch?.category ?? '',
                   ),
-                  TextSpan(
+                  const TextSpan(
                       text: '\nCompany : ',
-                      style: const TextStyle(fontWeight: FontWeight.bold)),
+                      style: TextStyle(fontWeight: FontWeight.bold)),
                   TextSpan(
-                    text: '${resultSearch?.companyName ?? ''}',
+                    text: resultSearch?.companyName ?? '',
                   ),
-                  TextSpan(
+                  const TextSpan(
                       text: '\nDate : ',
-                      style: const TextStyle(fontWeight: FontWeight.bold)),
+                      style: TextStyle(fontWeight: FontWeight.bold)),
                   TextSpan(
-                    text: '${resultSearch?.date ?? ''}',
+                    text: resultSearch?.date ?? '',
                   ),
-                  TextSpan(
+                  const TextSpan(
                       text: '\nQuantity : ',
-                      style: const TextStyle(fontWeight: FontWeight.bold)),
+                      style: TextStyle(fontWeight: FontWeight.bold)),
                   TextSpan(
-                    text: '${resultSearch?.quantity ?? ''}',
+                    text: resultSearch?.quantity ?? '',
                   ),
                 ],
               ),
             ),
-            SizedBox(height: 8.0),
+            const SizedBox(height: 8.0),
           ],
         ),
       ),
@@ -161,41 +168,36 @@ class _VerifyScreenState extends State<VerifyScreen> {
   Widget _addProduct(BuildContext context) {
     return FloatingActionButton.extended(
       backgroundColor: Theme.of(context).primaryColor,
-      icon: Icon(Icons.qr_code),
+      icon: const Icon(Icons.qr_code),
       label: const Text("Scan QrCode"),
       onPressed: () => _getBarcode(),
     );
   }
 
   Future<void> _getBarcode() async {
-    String barcodeScanRes;
-    try {
-      barcodeScanRes = await FlutterBarcodeScanner.scanBarcode(
-          '#ff6666', 'Cancel', true, ScanMode.BARCODE);
-    } on PlatformException {
-      barcodeScanRes = 'Failed to get platform version.';
-    }
-
+    final code = await scanBarcode(context);
     if (!mounted) return;
-
     setState(() {
-      scannedItem = barcodeScanRes;
-      resultSearch = _search(barcodeScanRes);
-      status = (resultSearch is DocPDF) ? "Ok" : "Not found";
+      scannedItem = code ?? '';
+      resultSearch = _search(scannedItem);
+      status = (resultSearch != null) ? "Ok" : "Not found";
     });
   }
 
-  DocPDF _search(String toSearch) {
-    return pdfs.firstWhere((element) => element.id == toSearch, orElse: () {
-      return null;
-    });
+  DocPDF? _search(String toSearch) {
+    for (final element in pdfs) {
+      if (element.id == toSearch) {
+        return element;
+      }
+    }
+    return null;
   }
 
-  Future<void> _getBarcodeText(String value) async {
+  void _getBarcodeText(String value) {
     scannedItem = value;
     setState(() {
       resultSearch = _search(scannedItem);
-      status = (resultSearch is DocPDF) ? "Ok" : "Not found";
+      status = (resultSearch != null) ? "Ok" : "Not found";
     });
   }
 }

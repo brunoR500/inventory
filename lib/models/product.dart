@@ -1,14 +1,14 @@
 import '../index.dart';
 
 class Product {
-  String id;
+  String? id;
   String itemNr;
   String itemDescription;
   String category;
   int quantity;
   String type;
   String date;
-  String photoUrl;
+  String? photoUrl;
   String position;
   String notes;
 
@@ -25,59 +25,56 @@ class Product {
     this.notes = '',
   });
 
-  Product.fromJson(Map<String, dynamic> json) {
-    id = json['id'];
-    itemNr = json['itemNr'];
-    itemDescription = json['itemDescription'];
-    category = json['category'];
-    quantity = json['quantity'];
-    type = json['type'];
-    date = json['date'];
-    photoUrl = json['photoUrl'];
-    position = json['position'];
-    notes = json['notes'];
-  }
+  Product.fromJson(Map<String, dynamic> json)
+      : id = json['id'] as String?,
+        itemNr = json['itemNr'] ?? '',
+        itemDescription = json['itemDescription'] ?? '',
+        category = json['category'] ?? '',
+        quantity = json['quantity'] ?? 0,
+        type = json['type'] ?? 'Pcs',
+        date = json['date'] ?? '',
+        photoUrl = json['photoUrl'] as String?,
+        position = json['position'] ?? '',
+        notes = json['notes'] ?? '';
 
   factory Product.fromJsonFactory(Map<String, dynamic> json) {
     return Product(
-      id: json['id'].toString(),
-      itemNr: json['itemNr'],
-      itemDescription: json['itemDescription'],
-      category: json['category'],
-      quantity: int.parse(json['quantity']),
-      type: json['type'],
-      date: json['date'],
-      photoUrl: json['photoUrl'],
-      position: json['position'],
-      notes: json['notes'],
+      id: json['id']?.toString(),
+      itemNr: json['itemNr'] ?? '',
+      itemDescription: json['itemDescription'] ?? '',
+      category: json['category'] ?? '',
+      quantity: int.tryParse('${json['quantity']}') ?? 0,
+      type: json['type'] ?? 'Pcs',
+      date: json['date'] ?? '',
+      photoUrl: json['photoUrl'] as String?,
+      position: json['position'] ?? '',
+      notes: json['notes'] ?? '',
     );
   }
 
-  Product.fromSnapshot(DocumentSnapshot snapshot) {
-    id = snapshot.id;
-    itemNr = snapshot.get("itemNr");
-    itemDescription = snapshot.get("itemDescription");
-    quantity = snapshot.get("quantity");
-    type = snapshot.get('type');
-    category = snapshot.get("category");
-    date = snapshot.get("date");
-    photoUrl = snapshot.get("photoUrl");
-    position = snapshot.get('position');
-    notes = snapshot.get('notes');
-  }
+  Product.fromSnapshot(DocumentSnapshot snapshot)
+      : id = snapshot.id,
+        itemNr = snapshot.get("itemNr") ?? '',
+        itemDescription = snapshot.get("itemDescription") ?? '',
+        quantity = snapshot.get("quantity") ?? 0,
+        type = snapshot.get('type') ?? 'Pcs',
+        category = snapshot.get("category") ?? '',
+        date = snapshot.get("date") ?? '',
+        photoUrl = snapshot.get("photoUrl") as String?,
+        position = snapshot.get('position') ?? '',
+        notes = snapshot.get('notes') ?? '';
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    // data['id'] = this.id;
-    data['itemNr'] = this.itemNr;
-    data['itemDescription'] = this.itemDescription;
-    data['quantity'] = this.quantity;
-    data['type'] = this.type;
-    data['category'] = this.category;
-    data['date'] = this.date;
-    data['photoUrl'] = this.photoUrl;
-    data['position'] = this.position;
-    data['notes'] = this.notes;
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['itemNr'] = itemNr;
+    data['itemDescription'] = itemDescription;
+    data['quantity'] = quantity;
+    data['type'] = type;
+    data['category'] = category;
+    data['date'] = date;
+    data['photoUrl'] = photoUrl;
+    data['position'] = position;
+    data['notes'] = notes;
     return data;
   }
 
@@ -99,9 +96,19 @@ class Product {
         other.notes == notes;
   }
 
-  //@override
-  //int get hashCode =>
-  //    hashValues(id, itemNr, quantity, category, photoUrl);
+  @override
+  int get hashCode => Object.hash(
+        id,
+        itemNr,
+        itemDescription,
+        quantity,
+        type,
+        category,
+        date,
+        photoUrl,
+        position,
+        notes,
+      );
 
   @override
   String toString() {

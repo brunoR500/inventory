@@ -12,6 +12,9 @@
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Se necesita acceso al microfono</string>
 
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Se necesita acceso a la ubicación para registrar la posición del producto</string>
+
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleExecutable</key>

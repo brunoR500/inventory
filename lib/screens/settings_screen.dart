@@ -2,23 +2,22 @@ import 'dart:developer';
 import '../../index.dart';
 
 class SettingsScreen extends StatefulWidget {
-  const SettingsScreen({Key key}) : super(key: key);
+  const SettingsScreen({super.key});
 
   @override
-  _SettingsScreenState createState() => _SettingsScreenState();
+  State<SettingsScreen> createState() => _SettingsScreenState();
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
   final _formKey = GlobalKey<FormState>();
 
-  XFile _image;
-  var _imagePicker;
+  XFile? _image;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Settings'),
+        title: const Text('Settings'),
         actions: _actions(),
       ),
       body: _forms(),
@@ -28,7 +27,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   List<Widget> _actions() {
     return [
       IconButton(
-        icon: Icon(Icons.save),
+        icon: const Icon(Icons.save),
         onPressed: () => _submit(),
       ),
     ];
@@ -37,34 +36,34 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget _forms() {
     return SingleChildScrollView(
       child: Container(
-        padding: EdgeInsets.all(20.0),
+        padding: const EdgeInsets.all(20.0),
         child: Form(
           key: _formKey,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Text(
+              const Text(
                 "Logo company",
                 textAlign: TextAlign.left,
               ),
               _viewPhotoSelection(),
-              SizedBox(height: 10.0),
+              const SizedBox(height: 10.0),
               _nameField(),
-              SizedBox(height: 10.0),
+              const SizedBox(height: 10.0),
               _adressField(),
-              SizedBox(height: 30.0),
-              Text(
+              const SizedBox(height: 30.0),
+              const Text(
                 "Offline settings - Pdf",
                 textAlign: TextAlign.left,
               ),
-              Divider(),
-              SizedBox(height: 10.0),
+              const Divider(),
+              const SizedBox(height: 10.0),
               _changeSta("QrCode"),
-              SizedBox(height: 10.0),
+              const SizedBox(height: 10.0),
               _changeSta("Titel"),
-              SizedBox(height: 10.0),
+              const SizedBox(height: 10.0),
               _changeSta("Logo"),
-              SizedBox(height: 10.0),
+              const SizedBox(height: 10.0),
               _changeSta("Footer"),
             ],
           ),
@@ -87,23 +86,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Widget _nameField() {
-    log('${company.name}');
+    log(company.name);
     return TextFormField(
-      initialValue: '${company.name}',
-      decoration: InputDecoration(
+      initialValue: company.name,
+      decoration: const InputDecoration(
         labelText: 'Name',
       ),
-      onSaved: (value) => company.name = value,
+      onSaved: (value) => company.name = value ?? '',
     );
   }
 
   Widget _adressField() {
     return TextFormField(
-      initialValue: '${company.adress}',
-      decoration: InputDecoration(
+      initialValue: company.adress,
+      decoration: const InputDecoration(
         labelText: 'Adress',
       ),
-      onSaved: (value) => company.adress = value,
+      onSaved: (value) => company.adress = value ?? '',
     );
   }
 
@@ -117,106 +116,86 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Widget _viewPhoto() {
-    //log(company.logoUrl);
     if (company.logoUrl != null) {
       return FadeInImage(
-        image: NetworkImage(company.logoUrl),
-        placeholder: AssetImage(circularProgressIndicatorSmall),
+        image: NetworkImage(company.logoUrl!),
+        placeholder: const AssetImage('assets/img/image-placeholder.jpg'),
         height: 300.0,
         width: double.infinity,
         fit: BoxFit.cover,
       );
-    } else {
-      if (_image != null) {
-        return Container(
-          child: kIsWeb
-              ? Image.network(_image.path)
-              : Image.file(
-                  File(_image.path),
-                  height: 300.0,
-                  fit: BoxFit.cover,
-                ),
-        );
-      } else {
-        return Container(
-          child: Image.asset(
-            'assets/img/image-placeholder.jpg',
-            height: 300.0,
-            fit: BoxFit.cover,
-          ),
-        );
-      }
     }
+    final image = _image;
+    if (image != null) {
+      return kIsWeb
+          ? Image.network(image.path)
+          : Image.file(
+              File(image.path),
+              height: 300.0,
+              fit: BoxFit.cover,
+            );
+    }
+    return Image.asset(
+      'assets/img/image-placeholder.jpg',
+      height: 300.0,
+      fit: BoxFit.cover,
+    );
   }
 
   void _getPhoto(final ImageSource source) async {
-    _imagePicker = new ImagePicker();
-    XFile pickedFile = await _imagePicker.pickImage(
+    final picker = ImagePicker();
+    final XFile? pickedFile = await picker.pickImage(
         source: source,
         imageQuality: 50,
         preferredCameraDevice: CameraDevice.front);
 
     if (pickedFile != null) {
-      print("-------------- " + pickedFile.path);
-
       company.logoUrl = null;
       setState(() {
-        _image = XFile(pickedFile.path);
+        _image = pickedFile;
       });
     }
   }
 
   Future<void> _uploadPhoto() async {
-    print(_image);
-    if (_image != null) {
-      final url = await companyProvider.uploadFile(_image);
+    final image = _image;
+    if (image != null) {
+      final url = await companyProvider.uploadFile(image);
       if (url != null) {
         company.logoUrl = url;
       }
     }
   }
 
-  Widget _saveButton() {
-    return ElevatedButton.icon(
-      style: ElevatedButton.styleFrom(
-          padding: EdgeInsets.all(10.0),
-          shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20.0))),
-      icon: Icon(Icons.save),
-      label: Text('Save'),
-      //onPressed: _saving ? null : _submit,
-    );
-  }
-
   void _submit() async {
-    final valid = _formKey.currentState.validate();
+    final valid = _formKey.currentState!.validate();
     if (!valid) {
       return;
     }
 
-    _formKey.currentState.save();
+    _formKey.currentState!.save();
     setState(() {});
 
     await _uploadPhoto();
     if (company.id == null) {
-      _saveProduct();
+      _saveCompany();
     } else {
-      _updateProduct();
+      _updateCompany();
     }
   }
 
-  void _saveProduct() async {
+  void _saveCompany() async {
     final saved = await companyProvider.addCompany(company: company);
-    final message = saved ? 'New settings saved' : 'Error to save the product';
+    final message = saved ? 'New settings saved' : 'Error to save the settings';
     _viewAlert(message, saved ? Colors.green : Colors.red);
 
     _navigateBack(saved);
   }
 
-  void _updateProduct() async {
+  void _updateCompany() async {
     final updated = await companyProvider.updateCompany(company: company);
     final message =
-        updated ? 'Settings updated' : 'Error to update the product';
+        updated ? 'Settings updated' : 'Error to update the settings';
     _viewAlert(message, updated ? Colors.green : Colors.red);
     _navigateBack(updated);
   }
@@ -224,8 +203,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void _viewAlert(final String message, final Color color) {
     final snackbar = SnackBar(
       backgroundColor: color,
-      content: Text('$message'),
-      duration: Duration(seconds: 2),
+      content: Text(message),
+      duration: const Duration(seconds: 2),
     );
 
     ScaffoldMessenger.of(context).showSnackBar(snackbar);
@@ -234,8 +213,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void _navigateBack(final bool navigate) {
     if (navigate) {
       Future.delayed(
-        Duration(milliseconds: 1500),
-        () => Navigator.pop(context),
+        const Duration(milliseconds: 1500),
+        () {
+          if (!mounted) return;
+          Navigator.pop(context);
+        },
       );
     }
   }
