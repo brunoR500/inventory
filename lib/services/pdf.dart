@@ -5,10 +5,8 @@ import 'package:universal_html/html.dart' as html;
 
 Future<Uint8List> generatePdfInventory(
     PdfPageFormat pageFormat, List<Product> products) async {
-  print("-------------------");
-  print(products.length);
-  log(products.length.toString());
-  final protocoll = pdfApi(
+  log('generatePdfInventory: ${products.length} products');
+  final protocoll = PdfApi(
     products: products,
     companyName: company.name,
     companyAddress: company.adress,
@@ -19,19 +17,19 @@ Future<Uint8List> generatePdfInventory(
   return await protocoll.buildPdf(pageFormat);
 }
 
-class pdfApi {
+class PdfApi {
   String companyName;
   String companyAddress;
   List<Product> products;
   final PdfColor baseColor;
   final PdfColor accentColor;
 
-  pdfApi({
-    this.companyName,
-    this.companyAddress,
-    this.products,
-    this.baseColor,
-    this.accentColor,
+  PdfApi({
+    this.companyName = '',
+    this.companyAddress = '',
+    this.products = const [],
+    this.baseColor = PdfColors.teal,
+    this.accentColor = PdfColors.blueGrey900,
   });
 
   static const _darkColor = PdfColors.blueGrey800;
@@ -39,14 +37,12 @@ class pdfApi {
 
   PdfColor get _baseTextColor => baseColor.isLight ? _lightColor : _darkColor;
 
-  PdfColor get _accentTextColor => baseColor.isLight ? _lightColor : _darkColor;
-
-  String _bgShape;
+  String _bgShape = '';
   String _qrCode = "test";
-  DateTime date;
+  DateTime date = DateTime.now();
 
   Future<Uint8List> buildPdf(PdfPageFormat pageFormat) async {
-    _generateSignaturPDF();
+    await _generateSignaturPDF();
     final pw.Document doc = pw.Document();
 
     _bgShape = await rootBundle.loadString('assets/img/blue-footer.svg');
@@ -73,19 +69,19 @@ class pdfApi {
     return doc.save();
   }
 
-  _generateSignaturPDF() async {
+  Future<void> _generateSignaturPDF() async {
     date = DateTime.now();
 
     _qrCode = await docPDFProvider.addPDF(
         docPDF: DocPDF(
-            name: "document_${date}",
-            category: products[0]?.category,
+            name: "document_$date",
+            category: products.isNotEmpty ? products.first.category : '',
             date: date.toString(),
             quantity: products.length.toString(),
             companyName: company.name));
   }
 
-  _buildTheme(
+  pw.PageTheme _buildTheme(
       PdfPageFormat pageFormat, pw.Font base, pw.Font bold, pw.Font italic) {
     if (prefs.getBool("Footer") ?? true) {
       return pw.PageTheme(
@@ -127,7 +123,7 @@ class pdfApi {
                       padding: const pw.EdgeInsets.only(left: 20),
                       alignment: pw.Alignment.centerLeft,
                       child: pw.Text(
-                        products[0]?.category,
+                        products.isNotEmpty ? products.first.category : '',
                         style: pw.TextStyle(
                           color: baseColor,
                           fontWeight: pw.FontWeight.bold,
@@ -149,7 +145,7 @@ class pdfApi {
                     height: 72,
                     child:
                         logoCompany != null && (prefs.getBool("Logo") ?? true)
-                            ? pw.Image(pw.MemoryImage(logoCompany))
+                            ? pw.Image(pw.MemoryImage(logoCompany!))
                             : null,
                   ),
                 ],
@@ -176,7 +172,6 @@ class pdfApi {
                   'Company:',
                   style: pw.TextStyle(
                     color: _darkColor,
-                    //fontWeight: pw.FontWeight.bold,
                     fontSize: 12,
                   ),
                 ),
@@ -217,8 +212,6 @@ class pdfApi {
   }
 
   pw.Widget _contentFooter(pw.Context context) {
-    log("qrCode");
-    log(_qrCode);
     return pw.Row(
       crossAxisAlignment: pw.CrossAxisAlignment.start,
       children: [
@@ -250,7 +243,7 @@ class pdfApi {
                       pw.Text(
                         _qrCode,
                         textAlign: pw.TextAlign.center,
-                        style: pw.TextStyle(
+                        style: const pw.TextStyle(
                           fontSize: 6,
                         ),
                       ),
@@ -285,8 +278,6 @@ class pdfApi {
     );
   }
 
-  pw.Widget _termsAndConditions(pw.Context context) {}
-
   pw.Widget _contentTable(pw.Context context) {
     const tableHeaders = [
       'Item Nr.',
@@ -297,7 +288,7 @@ class pdfApi {
       'Date'
     ];
 
-    return pw.Table.fromTextArray(
+    return pw.TableHelper.fromTextArray(
       border: null,
       cellAlignment: pw.Alignment.centerLeft,
       headerDecoration: pw.BoxDecoration(
@@ -365,14 +356,15 @@ class pdfApi {
     );
   }
 
-  Future open_File(String name, Uint8List bytes) async {
+  Future<void> openFile(String name, Uint8List bytes) async {
     final dir = await getExternalStorageDirectory();
+    if (dir == null) return;
     final file = File('${dir.path}/$name');
-    await File('${dir.path}/$name').writeAsBytes(bytes);
+    await file.writeAsBytes(bytes);
     await OpenFile.open(file.path);
   }
 
-  Future open_FilePdf(Uint8List bytes) async {
+  Future<void> openFilePdf(Uint8List bytes) async {
     final blob = html.Blob([bytes], 'application/pdf');
     final url = html.Url.createObjectUrlFromBlob(blob);
     html.window.open(url, '_blank');

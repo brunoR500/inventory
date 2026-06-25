@@ -1,4 +1,3 @@
-import 'dart:developer';
 import '../index.dart';
 
 List<Product> listTestProducts = [
@@ -127,7 +126,7 @@ List<Product> listTestCategoris = [
   ),
 ];
 
-List csvImport = [
+List<String> csvImport = [
   "Werkbank Rechteck;EG-Durchgang;Produktion;DE0021;12000",
   "Werkbank Rechteck;EG-Durchgang;Produktion;DE0001;70123",
   "Regal;EG;Produktion;DE0008;56091",
@@ -135,18 +134,13 @@ List csvImport = [
 ];
 
 List<Product> generateProduct() {
-  List<Product> listProductsTEst = [];
-  List tmp = [];
-  List converted = [];
-  for (var item in csvImport) {
-    tmp = item.split(";");
-    print(tmp);
-    converted.add(tmp);
+  final List<Product> listProductsTest = [];
+  final List<List<String>> converted = [];
+  for (final item in csvImport) {
+    converted.add(item.split(";"));
   }
-  print(converted.length);
-  for (var i in converted) {
-    print(i);
-    listProductsTEst.add(Product(
+  for (final i in converted) {
+    listProductsTest.add(Product(
       itemNr: i[3],
       itemDescription: i[0],
       category: 'Inventory 2022',
@@ -158,10 +152,7 @@ List<Product> generateProduct() {
       position: i[1],
       notes: i[4],
     ));
-    print(listProductsTEst);
-    print("\n");
   }
 
-  print(listProductsTEst);
-  return listProductsTEst;
+  return listProductsTest;
 }
